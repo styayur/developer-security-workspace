@@ -36,7 +36,6 @@ npm ci --prefix fixtures/scanner-smoke
 
 Authoritative CI entrypoints:
 - `.github/workflows/ci.yml` — CI
-- `.github/workflows/codeforge-regression.yml` — CodeForge regression
 - `.github/workflows/dependencies.yml` — Dependency security
 - `.github/workflows/release.yml` — Release
 - `.github/workflows/scanner-integration.yml` — Real scanner smoke (manual)
@@ -48,3 +47,7 @@ Platform-specific, real-device, signing, paid-provider and Windows-native tests 
 - Do not force-push, bypass rulesets, overwrite existing releases/tags/signatures or delete audit evidence.
 - Dependency and public-contract changes require compatibility evidence and authorization consistent with the current task.
 - Use normal pull requests and current required CI. Retired Evidence Gate/R3/R4 approvals are not required.
+
+## Retired CodeForge integration
+
+CodeForge integration is retired across active repositories. Do not add CodeForge PR, main-branch or release checks, required statuses, or automation dependencies. Preserve native CI, tests, security checks, branch protection and release verification. Historical evidence and the CodeForge Engine product remain available.

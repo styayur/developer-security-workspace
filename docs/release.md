@@ -10,7 +10,7 @@ If an advisory needs an exception, record the exact ID/package, applicability ra
 
 ## Publishing
 
-A `v*` tag triggers `release.yml`: frozen install, frontend tests, Rust desktop checks/tests, signed MSVC NSIS build, signature verification and SHA256SUMS, followed by a stable GitHub release. Manual runs execute the same checks and signed build but only upload an Actions artifact. Packaging fails if an installer or signing secret is missing. No release upload happens before checks pass.
+A `vX.Y.Z` tag triggers the release workflow. The tag commit must be reachable from main and have successful CI from a push to main. An authorized manual run uses the current main commit and produces an Actions artifact. The signing job runs the frozen install, frontend tests, Rust checks and signed MSVC NSIS build with a read-only GitHub token. The tag-only publishing job verifies the same-run artifact source and checksums before publishing. An existing release for the tag fails the publication gate.
 
 Version 1.0.0 and later v1.x releases use an RSA-3072/SHA-256 **self-signed** Authenticode publisher certificate. Its public copy is `docs/release/DSW-self-signed.cer`, thumbprint `31060FB6F043C9ED8886E8F46E488163FD4C755A`, valid until 2028-09-27. It is not a public-CA certificate and does not remove SmartScreen or establish independently verified publisher identity. Do not automatically import it into Trusted Root stores. Signatures have no timestamp; verification is limited by certificate validity.
 

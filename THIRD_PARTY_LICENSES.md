@@ -28,6 +28,7 @@ This inventory is provided for the Preview release foundation. Build artifacts a
 | --- | --- | --- |
 | Tauri | MIT OR Apache-2.0 | Desktop runtime |
 | Tokio | MIT | Async runtime |
+| DOMPurify 3.5.1 | Apache-2.0 OR MPL-2.0 | Monaco Markdown sanitization through a patched ESM import |
 | Serde / serde_json | MIT OR Apache-2.0 | Serialization |
 | rusqlite | MIT | SQLite bindings |
 | SQLite | Public Domain | Local database engine |

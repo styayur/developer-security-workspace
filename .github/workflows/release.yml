@@ -182,6 +182,6 @@ jobs:
           fi
           live_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF" --jq .sha)"
           [[ "$live_sha" == "$EXPECTED_SHA" ]]
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" \
             --generate-notes --notes-file RELEASE_NOTES.md \
             ./*.exe SHA256SUMS.txt DSW-self-signed.cer

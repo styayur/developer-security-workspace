@@ -37,6 +37,24 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # originally v7, v7.1.0
         with:
           python-version: '3.12'
+      - name: Check installed Tauri bindings against the locked Rust crates
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import tomllib
+          from pathlib import Path
+
+          crates = tomllib.loads(Path("src-tauri/Cargo.lock").read_text(encoding="utf-8"))["package"]
+          for js, rust in [("api", "tauri"), ("plugin-dialog", "tauri-plugin-dialog"),
+                           ("plugin-opener", "tauri-plugin-opener")]:
+              manifest = Path("node_modules/@tauri-apps") / js / "package.json"
+              version = json.loads(manifest.read_text(encoding="utf-8"))["version"]
+              locked = [p["version"] for p in crates if p["name"] == rust]
+              if len(locked) != 1 or locked[0].split(".")[:2] != version.split(".")[:2]:
+                  raise SystemExit(f"{rust} {locked} and @tauri-apps/{js} {version} must match major.minor")
+              print(f"{rust} {locked[0]} matches @tauri-apps/{js} {version}")
+          PY
       - name: Built dependency migration browser acceptance
         run: |
           python -m pip install -r scripts/requirements-browser.txt

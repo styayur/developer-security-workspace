@@ -31,10 +31,14 @@ jobs:
         run: python3 security/verify_glib_backport.py
       - name: Optimized pointer and iterator regression
         run: cargo run --release --locked --manifest-path security/glib-regression/Cargo.toml
+      - name: Optimized upstream GLib iterator regression
+        run: cargo run --release --locked --manifest-path security/glib-runtime/Cargo.toml
       - name: Record target-specific dependency reachability
         run: |
           cargo tree --locked --workspace --all-features --manifest-path src-tauri/Cargo.toml --target x86_64-unknown-linux-gnu -i glib > security/glib-linux-tree.txt
           cargo tree --locked --workspace --all-features --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc -i glib > security/glib-windows-tree.txt
+          grep -Fx 'glib v0.22.11' security/glib-linux-tree.txt
+          test ! -s security/glib-windows-tree.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # originally v4, v4.6.2
         with:
           name: glib-target-reachability

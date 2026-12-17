@@ -1,3 +1,13 @@
+## Tauri 2.13 migration
+
+The Linux application resolves registry GLib 0.22.11. The isolated runtime
+regression checks the exact archive digest and iterator behavior. The original
+0.18.5 source, provenance, patch and optimized hardening tests remain available
+for rollback. Keep deployment on hold pending review of all additional local
+FFI and ownership changes against the new implementation.
+
+## Historical dependency graph
+
 # GTK3 GLib security backport
 
 Tauri/wry's Linux GTK3 stack uses glib 0.18.5. Replacing it with glib 0.20

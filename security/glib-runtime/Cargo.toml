@@ -1,0 +1,10 @@
+[package]
+name = "glib-runtime-regression"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+glib = "=0.22.11"
+
+[workspace]

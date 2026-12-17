@@ -1,8 +1,6 @@
 # Developer Security Workspace
 
-Local-first security investigation for SARIF and scanner findings.
-
-**Status:** Alpha assessment — release and workflow evidence exist; sustained user validation and upgrade/recovery review are incomplete. See the [portfolio evidence register](https://github.com/styayur/styayur/blob/main/portfolio/maturity.json).
+Investigate SARIF findings on Windows. Follow a trace across source files, compare two scans and keep triage notes when a finding reappears.
 
 [简体中文](README.zh-CN.md) · [Download](https://github.com/styayur/developer-security-workspace/releases/latest) · [Documentation](docs/architecture.md) · [Demo](docs/demo-workspace.md) · [Discussions](https://github.com/styayur/developer-security-workspace/discussions)
 
@@ -12,13 +10,15 @@ Local-first security investigation for SARIF and scanner findings.
 
 ![Finding Debugger: native Monaco source and SARIF trace](docs/assets/desktop-trace-v1.png)
 
-## Why DSW
+[Windows demo capture and provenance](docs/assets/README.md) · [Alpha assessment](https://github.com/styayur/styayur/blob/main/portfolio/maturity.json). Long-term use, upgrade and recovery still need independent review.
 
-Scanners are replaceable producers. Security IR and the investigation workflow are the product.
+## Install
 
-A finding is a debuggable object: source location, independent data-flow paths, rule/CWE metadata, proposed fixes, provenance and a redacted raw result. DSW keeps that investigation local in a resizable IDE-style workbench.
+Download the Windows x64 NSIS installer and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/styayur/developer-security-workspace/releases). Windows 10/11 and WebView2 are required. Current v1.x releases use a self-signed Authenticode certificate; it does not provide public-CA trust or remove SmartScreen. The public certificate and checksums accompany the release. Do not automatically trust the certificate as a root. See [signature verification](docs/release.md).
 
-## Core workflow
+## First investigation
+
+Choose **Try Demo Workspace** to open two synthetic scans without installing scanners. Select **SQL data flow**, step through **Trace** and inspect **Fix**. Compare both runs in **Scan history**. [Demo guide](docs/demo-workspace.md)
 
 1. Open a repository or import SARIF 2.1.0.
 2. Filter SQLite-backed finding pages and open a finding in Monaco.
@@ -26,29 +26,9 @@ A finding is a debuggable object: source location, independent data-flow paths, 
 4. Compare scans with explained Native/Exact/Context/Relocated matches.
 5. Save triage on a stable identity so decisions survive rescanning.
 
-**Try Demo Workspace** creates two synthetic scans with SQL injection, cross-file trace, a parameterized-query fix, redacted secret, dependency and IaC findings. [Follow the interactive tutorial](docs/demo-workspace.md).
-
-## Screenshot provenance
-
-The image above is an actual Windows native build showing the bundled synthetic Demo Workspace, captured on 28-09-2026. It demonstrates Monaco and Trace interaction, not external scanner execution or verification of the signed MSVC package. See [capture provenance](docs/assets/README.md).
-
-## Capabilities
-
-| Capability | Implementation |
-| --- | --- |
-| Stable internal protocol | Security IR v1, versioned provenance and normalization goldens |
-| Finding identity | Native, exact, source-context and deterministic semantic evidence; ambiguous collisions stay separate |
-| Lifecycle and triage | First/last seen, occurrences, Fixed/Reopened; identity-bound decisions and notes |
-| Scan comparison | New, Existing, Fixed, Reopened, Changed; paginated result buckets |
-| Trace Debugger | Thread selection, cross-file Monaco ranges, Step n/N, keyboard Previous/Next |
-| Large result sets | SQLite filters/counts, 100-row UI pages, bounded IPC, lazy raw-result references |
-| Local persistence | Transactional schema migrations preserve Preview projects/history/triage |
-| Scanner extensions | Reviewed declarative Gitleaks profile, explicit manifest/binary approval, no plugin scripts |
-| Import/export | SARIF 2.1.0 with existing compatibility adapters |
-
 ## Scanner matrix
 
-All existing real providers remain available. Scanner binaries are installed separately and never silently downloaded by DSW.
+Scanner binaries are installed separately and never silently downloaded by DSW.
 
 | Producer | Input to DSW | Notes |
 | --- | --- | --- |
@@ -61,19 +41,21 @@ All existing real providers remain available. Scanner binaries are installed sep
 
 [Provider details and historical verified versions](docs/scanner-providers.md) · [Extension security boundary](docs/extension-model.md)
 
-## Architecture
+[Architecture and Security IR](docs/architecture.md) · [Database compatibility](docs/sqlite-integer-compatibility.md)
 
-```text
-Scanner / SARIF -> normalize + redact -> Security IR v1
-                                      -> layered matcher -> identity + occurrence
-                                      -> SQLite -> paginated inbox -> Monaco / trace / triage
-```
+## Security and privacy
 
-React/TypeScript + Monaco; Tauri 2; Rust; local SQLite. No localhost backend, database server, Electron, cloud service or AI matching. [Protocol, matching and migration policy](docs/architecture.md).
+Source reads stay within the canonical workspace. Scanner processes use executable + argv, with bounded logs, deadlines and cancellation. SARIF/log redaction runs before persistence and UI log events. Context fingerprint metadata contains only hashes.
 
-## Install
+DSW has no account, telemetry, analytics or cloud storage. External scanners may have their own network/database/credential-verification behavior. Extension permission declarations are not an OS sandbox for a malicious native binary. [Security model](docs/security-model.md) · [Private vulnerability reporting](SECURITY.md).
 
-Download the Windows x64 NSIS installer and SHA256SUMS from [GitHub Releases](https://github.com/styayur/developer-security-workspace/releases). Windows 10/11 and WebView2 are required. Current v1.x releases use a self-signed Authenticode certificate; it does not provide public-CA trust or remove SmartScreen. The public certificate and checksums accompany the release. See [signature verification](docs/release.md).
+## Known limits
+
+- SARIF import streams through disk-backed staging with cancellation: 1 GiB input, 2 MiB per result/value, 8 MiB metadata. Scanner machine output remains capped at 128 MiB; full Raw inspection at 8 MiB.
+- Duplicate ambiguous findings remain unmatched; v1 does not match across different rules or conflicting symbols.
+- Extension execution currently supports the reviewed Gitleaks profile only; arbitrary native commands/custom converters are disabled.
+- Full CodeQL database analysis is not bundled. Self-signed Authenticode is available for v1.x releases; public-CA trust and timestamping are not provided.
+- 100k synthetic imports pass locally (about 1.32 GiB peak in a debug test); low-memory and independent machine validation remain separate from that synthetic measurement.
 
 ## Development
 
@@ -96,54 +78,11 @@ Windows desktop validation additionally uses `--features desktop`. Build an inst
 
 Generate performance inputs with `node scripts/generate-large-sarif.mjs 50000 work/large-50000.sarif`. [Benchmarks and limits](docs/performance.md).
 
-## Security and privacy
-
-Source reads stay within the canonical workspace. Scanner processes use executable + argv, with bounded logs, deadlines and cancellation. SARIF/log redaction runs before persistence and UI log events. Context fingerprint metadata contains only hashes.
-
-DSW has no account, telemetry, analytics or cloud storage. External scanners may have their own network/database/credential-verification behavior. Extension permission declarations are not an OS sandbox for a malicious native binary. [Security model](docs/security-model.md) · [Private vulnerability reporting](SECURITY.md).
-
-## Known limits
-
-- SARIF import streams through disk-backed staging with cancellation: 1 GiB input, 2 MiB per result/value, 8 MiB metadata. Scanner machine output remains capped at 128 MiB; full Raw inspection at 8 MiB.
-- Duplicate ambiguous findings remain unmatched; v1 does not match across different rules or conflicting symbols.
-- Extension execution currently supports the reviewed Gitleaks profile only; arbitrary native commands/custom converters are disabled.
-- Full CodeQL database analysis is not bundled. Self-signed Authenticode is available for v1.x releases; public-CA trust and timestamping are not provided.
-- 100k synthetic imports pass locally (about 1.32 GiB peak in a debug test); low-memory and independent machine validation remain separate from that synthetic measurement.
-
-## Roadmap
-
-### Current
-
-- Stable SARIF 2.1.0 import and the Finding Debugger workflow on Windows.
-- Scanner adapters with per-scanner provenance and licensing notes.
-- Signed Windows releases with `SHA256SUMS.txt`.
-
-### Next
-
-- Broaden scanner-adapter coverage and triage/export formats.
-- Resolve the remaining upstream GTK/glib advisory when the Tauri dependency chain allows.
-
-### Future
-
-- A documented plugin contract for custom scanners and report converters.
-- Linux/macOS packaging for the same investigation workflow.
-
-### Not planned
-
-- Cloud or telemetry backends; findings stay local by design.
-- Bundling third-party scanners under incompatible licenses.
-
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md), run the applicable checks above, and include a redacted reproduction plus version/platform and untested boundaries. Never commit real findings, source snapshots or credentials.
 
-## Community
-
-- **GitHub Issues** for reproducible bugs and scoped engineering tasks.
-- **GitHub Discussions** for implementation ideas, provider/plugin design, architecture, roadmap, showcase, and usage questions.
-- **Discord** for [informal feedback and early discussion](https://discord.gg/wA2xy6VPK). It is not the security disclosure channel.
-- **Security** reports must use private vulnerability reporting and [SECURITY.md](SECURITY.md), never Discord or a public issue.
-- Releases use SemVer `vX.Y.Z`, are built from exact tags, and include `SHA256SUMS.txt`; maintainers perform publication.
+Use [Issues](https://github.com/styayur/developer-security-workspace/issues) for bugs and Discussions for usage questions. Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
 
 ## Licensing
 

@@ -1,4 +1,5 @@
 [package]
+rust-version = "1.94"
 name = "developer-security-workspace"
 version = "1.0.1"
 description = "Local-first SARIF vulnerability explorer and scanner runtime"
@@ -12,7 +13,7 @@ name = "developer_security_workspace_lib"
 crate-type = ["lib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [features]
 default = []
@@ -27,9 +28,9 @@ regex = "1"
 toml = "1.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tauri = { version = "2", features = [], optional = true }
-tauri-plugin-dialog = { version = "2", optional = true }
-tauri-plugin-opener = { version = "2", optional = true }
+tauri = { version = "2.13.1", features = [], optional = true }
+tauri-plugin-dialog = { version = "2.9.0", optional = true }
+tauri-plugin-opener = { version = "2.7.3", optional = true }
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt-multi-thread", "sync", "time"] }
 tokio-util = "0.7"

@@ -3,6 +3,7 @@ packages:
 allowBuilds:
   esbuild: true
 overrides:
+  "@tauri-apps/plugin-opener>@tauri-apps/api": 2.13.0
   monaco-editor>dompurify: 3.5.1
 
 # Monaco embeds a separate sanitizer in its ESM distribution. Route it through

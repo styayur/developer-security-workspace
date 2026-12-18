@@ -3,3 +3,6 @@
 vendor/glib/** text eol=lf
 security/** text eol=lf
 security/glib-regression/LICENSE-APACHE-2.0 -text
+
+# Dependabot Cargo entry matching requires LF in the repository blob.
+/src-tauri/Cargo.lock text eol=lf
